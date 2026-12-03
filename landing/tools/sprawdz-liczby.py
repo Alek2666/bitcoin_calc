@@ -34,13 +34,16 @@ print(f"Ośrodki z kamerą:   {sum(1 for r in resorts if r.get('cams'))}")
 print(f"Trasy:              {sum(int(r.get('routes_total') or 0) for r in resorts)}")
 print(f"Długość tras:       {sum(float(t.get('dlugosc') or 0) for t in routes) / 1000:.0f} km")
 print(f"Wyciągi:            {sum(int(r.get('lifts_total') or 0) for r in resorts)}")
+print(f"Czynne teraz:       {sum(r.get('resort_active') == '1' for r in resorts)} ośrodków, "
+      f"{sum(int(r.get('routes_active') or 0) for r in resorts)} tras, {sum(int(r.get('lifts_active') or 0) for r in resorts)} wyciągów")
 print(f"Orczyki / krzesełka / gondole (liczba ośrodków): "
       f"{sum(r.get('has_drag_lift') == '1' for r in resorts)} / {sum(r.get('has_big_lift') == '1' for r in resorts)} / {sum(r.get('has_gondole_lift') == '1' for r in resorts)}")
 groups = []
-for g in data.get("grupy", {}).values():
+grupy = data.get("grupy") or {}
+for g in (grupy.values() if isinstance(grupy, dict) else grupy):
     g = g[0] if isinstance(g, list) else g
     groups.append(f"{g.get('nazwa')} ({g.get('osrodkow')})")
-print("Ski passy:          " + ", ".join(groups))
+print("Ski passy:          " + (", ".join(groups) or "brak w API"))
 print(f"Aktualności:        {len(data.get('articles') or [])}")
 
 # kontrola jakości danych
